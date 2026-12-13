@@ -47,9 +47,7 @@ jobs:
         run: su tester -c bin/build
 
       - name: Test
-        # ui_tests исключены: endOffersTheNextFile падает и на чистом upstream
-        # в offscreen, потому что окно не подтверждает изменение размера.
-        run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test -E ui_tests'
+        run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
 
       - name: Build the package
         run: |

@@ -702,9 +702,23 @@ ApplicationWindow {
         HoverHandler {
             id: pointer
             property bool still: false
+            // Последняя позиция, от которой курсор действительно сдвинулся.
+            // Qt шлёт pointChanged и при смене содержимого под курсором,
+            // без движения; такие события не должны возвращать интерфейс.
+            property real lastX: -1
+            property real lastY: -1
             cursorShape: !backend.hasMedia ? Qt.PointingHandCursor
                          : still && !win.overlayShown ? Qt.BlankCursor : Qt.ArrowCursor
-            onPointChanged: { still = false; stillTimer.restart(); win.wakeOverlay() }
+            onPointChanged: {
+                const p = point.position
+                if (Math.abs(p.x - lastX) < 1 && Math.abs(p.y - lastY) < 1)
+                    return
+                still = false
+                stillTimer.restart()
+                lastX = p.x
+                lastY = p.y
+                win.wakeOverlay()
+            }
         }
         Timer { id: stillTimer; interval: 1000; onTriggered: pointer.still = true }
 

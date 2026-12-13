@@ -43,6 +43,37 @@ ApplicationWindow {
     property real gridTileSize: 240
     property bool sized: false
 
+    // Velora: в видео и песнях интерфейс прячется сам через пару секунд,
+    // как у обычного плеера, и возвращается движением мыши. На картинках
+    // его по-прежнему убирает только Tab.
+    readonly property bool autoOverlay: !backend.isPicture
+    Timer {
+        id: autoOverlayTimer
+        interval: 2500
+        onTriggered: {
+            if (backend.playing && !win.gridShown && !infoCard.opened)
+                win.overlayShown = false
+        }
+    }
+    function wakeOverlay() {
+        if (!win.autoOverlay)
+            return
+        win.overlayShown = true
+        autoOverlayTimer.restart()
+    }
+    Connections {
+        target: backend
+        function onPlayingChanged() {
+            if (backend.playing) {
+                autoOverlayTimer.restart()
+            } else {
+                autoOverlayTimer.stop()
+                if (win.autoOverlay && !win.gridShown)
+                    win.overlayShown = true
+            }
+        }
+    }
+
     // The keys mean what fits what's shown: ← → step through pictures and
     // seek in a video. The ? overlay lists what's shown first.
     readonly property var pictureShortcuts: [
@@ -388,14 +419,24 @@ ApplicationWindow {
         enabled: win.playable
         onActivated: backend.cycleAudio()
     }
-    Shortcut { sequence: "Tab"; onActivated: win.overlayShown = !win.overlayShown }
+    Shortcut {
+        sequence: "Tab"
+        onActivated: {
+            win.overlayShown = !win.overlayShown
+            if (win.overlayShown)
+                win.wakeOverlay()
+            else
+                autoOverlayTimer.stop()
+        }
+    }
     Shortcut { sequence: "F"; onActivated: win.toggleFullscreen() }
     Shortcut {
         sequence: "Esc"
         onActivated: {
-            if (win.overlayShown)
+            if (win.overlayShown) {
                 win.overlayShown = false
-            else if (win.fullscreen)
+                autoOverlayTimer.stop()
+            } else if (win.fullscreen)
                 win.showNormal()
         }
     }
@@ -663,7 +704,7 @@ ApplicationWindow {
             property bool still: false
             cursorShape: !backend.hasMedia ? Qt.PointingHandCursor
                          : still && !win.overlayShown ? Qt.BlankCursor : Qt.ArrowCursor
-            onPointChanged: { still = false; stillTimer.restart() }
+            onPointChanged: { still = false; stillTimer.restart(); win.wakeOverlay() }
         }
         Timer { id: stillTimer; interval: 1000; onTriggered: pointer.still = true }
 

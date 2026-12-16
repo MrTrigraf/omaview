@@ -27,6 +27,8 @@ jobs:
         run: pacman -Syu --noconfirm --needed git base-devel github-cli dbus
 
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Install the package's dependencies
         run: |

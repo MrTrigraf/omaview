@@ -1,7 +1,7 @@
 # Maintainer: Velora project
 
 pkgname=omaview-velora
-pkgver=0.1.2.velora.2
+pkgver=0.1.2.velora.3
 pkgrel=1
 pkgdesc="Picture viewer and media player with the Velora Russian interface"
 arch=('x86_64')
@@ -32,7 +32,7 @@ makedepends=('cmake' 'gcc' 'make' 'wayland-protocols')
 checkdepends=('python')
 provides=('omaview')
 conflicts=('omaview')
-_tag='v0.1.2-velora.2'
+_tag='v0.1.2-velora.3'
 source=("omaview::git+https://github.com/MrTrigraf/omaview.git#tag=$_tag")
 sha256sums=('SKIP')
 
